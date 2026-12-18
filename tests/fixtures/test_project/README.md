@@ -16,7 +16,7 @@ The `integrationTest` suite exercises multi-source-set annotation merging: both
 ## Prerequisites
 
 - Java 25+
-- Gradle 9+ (or use the repo's `gradlew` wrapper if available)
+- Gradle 9.1+ (or use the repo's `gradlew` wrapper if available)
 - `reqstool` CLI: `pip install reqstool`
 
 ## Validation
