@@ -1,4 +1,5 @@
 = Usage
+:page-aliases: 0.1.0@ROOT:usage.adoc
 
 == Basic usage
 
