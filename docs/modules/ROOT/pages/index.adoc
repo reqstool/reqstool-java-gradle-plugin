@@ -1,4 +1,5 @@
 = reqstool Gradle Plugin
+:page-aliases: 0.1.0@ROOT:index.adoc
 
 This Gradle plugin generates a ZIP artifact containing combined annotations and various reports for reqstool. It provides zero-configuration defaults while allowing customization when needed.
 

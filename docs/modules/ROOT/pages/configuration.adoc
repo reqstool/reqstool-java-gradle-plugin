@@ -1,4 +1,5 @@
 = Configuration
+:page-aliases: 0.1.0@ROOT:configuration.adoc
 
 The plugin provides zero-configuration defaults that match the standard Gradle project layout.
 Override only what you need.

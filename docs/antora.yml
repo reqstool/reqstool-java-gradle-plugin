@@ -2,6 +2,6 @@
 
 name: reqstool-java-gradle-plugin
 title: Reqstool Gradle Plugin
-version: 0.1.0
+version: ~
 nav:
   - modules/ROOT/nav.adoc
