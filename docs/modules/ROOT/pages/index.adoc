@@ -1,69 +1,28 @@
-= reqstool Gradle Plugin
-:page-aliases: 0.1.0@ROOT:index.adoc
+= reqstool Gradle plugin
+:description: A Gradle plugin that packages annotations, dataset and test results into a reqstool artifact.
 
-This Gradle plugin generates a ZIP artifact containing combined annotations and various reports for reqstool. It provides zero-configuration defaults while allowing customization when needed.
+The reqstool Gradle plugin collects the annotations written by the xref:reqstool-java-annotations::index.adoc[Java annotations] processor, adds your dataset and test results, and packages them into a reqstool artifact.
+The xref:reqstool-client::index.adoc[reqstool CLI] analyzes that artifact.
+For Maven projects, use the xref:reqstool-java-maven-plugin::index.adoc[Maven plugin].
 
-== Features
+== What it does
 
-* *Zero-configuration*: Works out of the box with sensible defaults
-* *Automatic task wiring*: `assembleRequirements` depends on `check` and all compile tasks; `build` depends on `assembleRequirements`
-* *Multi-source-set support*: SVCs annotation files are auto-discovered from all non-main source sets
-* *Maven publishing support*: Automatically registers ZIP artifact for publication
-* *Combines annotations*: Merges requirements annotations from implementation and test code
-* *Assembles ZIP artifact*: Creates structured ZIP containing requirements, test results, and configuration
+The plugin registers the task `assembleRequirements`, which `build` runs after the tests.
+The task does three things:
 
-== Quick Start
-
-=== Apply the plugin
-
-[source,gradle]
-----
-plugins {
-    id 'io.github.reqstool.gradle-plugin' version '0.1.1'
-}
-
-requirementsTool {
-    datasetPath = file('docs/reqstool')
-}
-----
-
-=== Default behavior
-
-The plugin automatically:
-
-1. Wires `assembleRequirements` to depend on `compileJava` and all non-main `compileXxxJava` tasks
-2. Finalizes `build` with `assembleRequirements` — no manual task configuration needed
-3. Combines annotation files from all source sets into `build/reqstool/annotations.yml`
-4. Creates a ZIP artifact in `build/reqstool/` containing:
-   * `requirements.yml` (from `datasetPath` directory)
-   * `software_verification_cases.yml` (optional)
-   * `manual_verification_results.yml` (optional)
-   * `annotations.yml` (combined annotations)
-   * `test_results/` (XML test results matching `testResults` patterns)
-   * `reqstool_config.yml` (configuration manifest)
-5. Registers the ZIP for Maven publication (if `maven-publish` plugin is applied)
-
-=== Minimal setup
-
-Create a dataset directory with a `requirements.yml` file:
-
-[source]
-----
-my-project/
-├── build.gradle
-├── docs/reqstool/
-│   └── requirements.yml  (mandatory)
-└── src/
-----
-
-Run `gradle build` and the ZIP artifact will be created automatically.
+. Combines the annotation files of all source sets into one `annotations.yml`.
+. Writes `<name>-<version>-reqstool.zip` to `build/reqstool`. The ZIP contains the dataset files, `annotations.yml`, the test results and a generated `reqstool_config.yml`.
+. Adds the ZIP to a Maven publication with the classifier `reqstool` when the `maven-publish` plugin is applied.
 
 == Prerequisites
 
-* Gradle 9.0+
-* Java 25+
-* A `requirements.yml` file in the dataset directory (default: `reqstool/`)
+* JDK 25 or later
+* Gradle 9.1 or later
+* The xref:reqstool-java-annotations::installation.adoc[Java annotations and processor] set up in your project
+* A dataset with at least a `requirements.yml`
 
-== License
+== Next steps
 
-MIT License.
+* xref:installation.adoc[Apply the plugin] in your `build.gradle`.
+* xref:usage.adoc[Build and check] the artifact.
+* New to reqstool? Start with xref:reqstool::getting-started.adoc[Getting started].

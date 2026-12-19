@@ -1,0 +1,28 @@
+= Troubleshooting
+:description: Fix common problems when building a reqstool artifact with the Gradle plugin.
+
+== Unsupported class file major version 69
+
+Gradle fails while it compiles the build script. Gradle 8.14 and earlier cannot run on JDK 25.
+Use Gradle 9.1 or later.
+
+== assembleRequirements fails because an annotations file does not exist
+
+The message says that the `requirementsAnnotationsFile` property specifies a file that doesn't exist.
+Either `annotationProcessor` is missing from your dependencies, or the main source set contains no `@Requirements` annotation.
+See xref:reqstool-java-annotations::installation.adoc#gradle[Java annotations: Installation].
+
+== The ZIP is named demo-unspecified-reqstool.zip
+
+Your project has no `version`. Set it in `gradle.properties`.
+
+== Publishing fails with "groupId cannot be empty"
+
+The plugin reads `group` and `version` when it is applied, before the body of `build.gradle` runs.
+Set both in `gradle.properties`.
+See xref:usage.adoc#publish-the-artifact[Publish the artifact].
+
+== reqstool reports a missing test for a parameterized test
+
+The JUnit XML has no method name for the test case.
+See xref:usage.adoc#parameterized-tests[JUnit 5 parameterized tests].
