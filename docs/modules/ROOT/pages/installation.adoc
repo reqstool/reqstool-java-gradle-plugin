@@ -1,0 +1,36 @@
+= Installation
+:description: Apply the reqstool Gradle plugin in your build.gradle.
+
+== Set up the annotations
+
+Add the dependency and the annotation processor as described in xref:reqstool-java-annotations::installation.adoc#gradle[Java annotations: Installation].
+Without the processor, the build fails because the plugin finds no annotations.
+
+== Apply the plugin
+
+Add the plugin to the `plugins` block of your `build.gradle` and point it to your dataset:
+
+.build.gradle
+[source,groovy]
+----
+plugins {
+    id 'java'
+    id 'io.github.reqstool.gradle-plugin' version 'VERSION'
+}
+
+requirementsTool {
+    datasetPath = file('docs/reqstool')
+}
+----
+
+Replace `VERSION` with the latest release: image:https://img.shields.io/gradle-plugin-portal/v/io.github.reqstool.gradle-plugin[Gradle Plugin Portal,link=https://plugins.gradle.org/plugin/io.github.reqstool.gradle-plugin]
+
+`datasetPath` points to the directory with your `requirements.yml`.
+The plugin adds the test results from `build/test-results` by default.
+Set `version` for your project, for example in `gradle.properties`.
+Otherwise the ZIP is named `<name>-unspecified-reqstool.zip`.
+
+== Create the dataset
+
+Create `docs/reqstool/requirements.yml` and, for automated verification, `docs/reqstool/software_verification_cases.yml`.
+See xref:reqstool::getting-started.adoc[Getting started] for a minimal dataset and xref:reqstool::data.adoc[Data] for every field.

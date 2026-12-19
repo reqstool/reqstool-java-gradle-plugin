@@ -1,89 +1,140 @@
 = Usage
-:page-aliases: 0.1.0@ROOT:usage.adoc
+:description: Build a Gradle project with the reqstool plugin, inspect the reqstool artifact and check it with the reqstool CLI.
 
-== Basic usage
+== Build
 
-Apply the plugin and set `datasetPath` if your dataset directory is not the default `reqstool/`:
-
-[source,gradle]
-----
-plugins {
-    id 'io.github.reqstool.gradle-plugin' version '0.1.1'
-}
-
-requirementsTool {
-    datasetPath = file('docs/reqstool')
-}
-----
-
-Run a standard build — `assembleRequirements` is wired automatically:
+Run the build:
 
 [source,bash]
 ----
-gradle clean build
+./gradlew build
 ----
 
-== Running the task manually
+`build` runs `assembleRequirements` after the tests.
+The ZIP is `build/reqstool/<name>-<version>-reqstool.zip`.
+
+== Inspect the artifact
+
+For a project `demo` with version 1.0.0, list the ZIP:
 
 [source,bash]
 ----
-gradle assembleRequirements
+unzip -l build/reqstool/demo-1.0.0-reqstool.zip
 ----
 
-When invoked directly, `assembleRequirements` still depends on all compile tasks so annotation files are always up to date.
-
-== With Maven publishing
-
-When the `maven-publish` plugin is applied, the reqstool ZIP is automatically registered for publication with classifier `reqstool`:
-
-[source,gradle]
+[source,text]
 ----
-plugins {
-    id 'io.github.reqstool.gradle-plugin' version '0.1.1'
-    id 'maven-publish'
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+      265  2026-12-19 08:08   demo-1.0.0-reqstool/requirements.yml
+      151  2026-12-19 08:08   demo-1.0.0-reqstool/software_verification_cases.yml
+      425  2026-12-19 08:08   demo-1.0.0-reqstool/annotations.yml
+      391  2026-12-19 08:08   demo-1.0.0-reqstool/test_results/TEST-com.example.GreeterTest.xml
+      384  2026-12-19 08:08   demo-1.0.0-reqstool/reqstool_config.yml
+----
+
+The combined `build/reqstool/annotations.yml` lists the requirements under `implementations` and the SVCs under `tests`:
+
+[source,yaml]
+----
+requirement_annotations:
+  implementations:
+    REQ_001:
+      - elementKind: "METHOD"
+        fullyQualifiedName: "com.example.Greeter.hello"
+  tests:
+    SVC_001:
+      - elementKind: "METHOD"
+        fullyQualifiedName: "com.example.GreeterTest.helloReturnsHello"
+----
+
+== Check with the reqstool CLI
+
+Unpack the ZIP and run xref:reqstool-client::usage.adoc[reqstool status] on it:
+
+[source,bash]
+----
+unzip -q build/reqstool/demo-1.0.0-reqstool.zip -d build/reqstool/unpacked
+reqstool status local -p build/reqstool/unpacked/demo-1.0.0-reqstool
+----
+
+[source,text]
+----
+Requirements status · my-project
+
+COMPLETE (1)
+  REQ_001             my-project
+
+INCOMPLETE (0)
+1/1 complete · 0 incomplete · PASS
+----
+
+== Run the task on its own
+
+[source,bash]
+----
+./gradlew assembleRequirements
+----
+
+== Task wiring
+
+When the `java` plugin is applied, the plugin wires the build for you:
+
+* `assembleRequirements` depends on the compile task of every source set, so the annotation files exist.
+* `assembleRequirements` depends on `check`, so the test results exist.
+* `build` depends on `assembleRequirements`.
+
+You do not need to add `dependsOn` or `finalizedBy` yourself.
+A `build.dependsOn(assembleRequirements)` that you already have does no harm.
+`finalizedBy` does: Gradle rejects the combination with a circular dependency error.
+
+Setting `svcsAnnotationsFiles` explicitly with `setSvcsAnnotationsFiles(...)` turns off the dependency on the compile tasks of the non-main source sets.
+
+== Publish the artifact
+
+When the `maven-publish` plugin is applied, the plugin adds a publication named `reqstool` with the ZIP and the classifier `reqstool`.
+Set `group` and `version` in `gradle.properties`, because the plugin reads them when it is applied:
+
+.gradle.properties
+[source,properties]
+----
+group=com.example
+version=1.0.0
+----
+
+[source,bash]
+----
+./gradlew publishToMavenLocal
+----
+
+[[parameterized-tests]]
+== JUnit 5 parameterized tests
+
+The JUnit XML that Gradle writes names a parameterized test case after its display name, for example `[1] ACTIVE`.
+That name has no method name, so reqstool cannot link the result to the method annotated with `@SVCs`.
+Such a method counts as having no test result.
+
+Add the method name to every test case name in all test tasks:
+
+[source,groovy]
+----
+tasks.withType(Test).configureEach {
+    systemProperty 'junit.jupiter.params.displayname.default', '{displayName}[{index}]'
 }
+----
 
-publishing {
-    repositories {
-        maven {
-            url = 'https://your-repo.example.com/maven'
-        }
-    }
+In Kotlin DSL:
+
+[source,kotlin]
+----
+tasks.withType<Test>().configureEach {
+    systemProperty("junit.jupiter.params.displayname.default", "{displayName}[{index}]")
 }
 ----
 
-The artifact is published as `<name>-<version>-reqstool.zip`.
+The names become `checkStatus(StatusType)[1]` instead of `[1] ACTIVE`.
 
-== Task reference
+NOTE: An explicit `@ParameterizedTest(name = "\{index} ...")` overrides the default and still omits the method name.
+Remove the `name` or start it with `\{displayName}`, as in `@ParameterizedTest(name = "\{displayName}[\{index}] ...")`.
 
-=== assembleRequirements
-
-Group: `build`
-
-Combines requirements and SVCs annotations from all source sets into a single `annotations.yml`,
-then (unless `skipAssembleZipArtifact` is set) assembles a ZIP artifact at
-`<outputDirectory>/<name>-<version>-reqstool.zip`.
-
-*Auto-wired dependencies* (when the `java` plugin is applied):
-
-* Depends on `compileJava` (main source set — generates `requirementsAnnotationsFile`)
-* Depends on `compileXxxJava` for each non-main source set (generates entries in `svcsAnnotationsFiles`)
-* Depends on `check`, so the test results it reads have been produced
-* `build` depends on `assembleRequirements`
-
-These dependencies ensure annotation processors run before the task executes.
-No manual wiring is needed unless you override annotation file paths with `setSvcsAnnotationsFiles(...)`.
-
-== Default lifecycle
-
-[source]
-----
-build
- └── (dependsOn) assembleRequirements
-                  ├── (dependsOn) check
-                  ├── (dependsOn) compileJava
-                  ├── (dependsOn) compileTestJava
-                  └── (dependsOn) compileIntegrationTestJava  (if source set exists)
-----
-
-ZIP artifact is written to `build/reqstool/<name>-<version>-reqstool.zip`.
+Maven Surefire always includes the method name, so Maven projects need no change.
