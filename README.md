@@ -39,7 +39,8 @@ Replace `VERSION` in the dependencies with the latest annotations release: [![Ma
 
 ## Example
 
-Put your `requirements.yml` in `docs/reqstool`, then build and check the artifact:
+Put your `requirements.yml` in `docs/reqstool`, then build and check the artifact.
+The ZIP is named `<project name>-<version>-reqstool.zip`, so replace `my-project-1.0.0` in both commands with your project's name and version:
 
 ```bash
 ./gradlew build

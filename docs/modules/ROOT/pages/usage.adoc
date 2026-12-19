@@ -90,6 +90,7 @@ A `build.dependsOn(assembleRequirements)` that you already have does no harm.
 
 Setting `svcsAnnotationsFiles` explicitly with `setSvcsAnnotationsFiles(...)` turns off the dependency on the compile tasks of the non-main source sets.
 
+[[publish-the-artifact]]
 == Publish the artifact
 
 When the `maven-publish` plugin is applied, the plugin adds a publication named `reqstool` with the ZIP and the classifier `reqstool`.
@@ -136,5 +137,9 @@ The names become `checkStatus(StatusType)[1]` instead of `[1] ACTIVE`.
 
 NOTE: An explicit `@ParameterizedTest(name = "\{index} ...")` overrides the default and still omits the method name.
 Remove the `name` or start it with `\{displayName}`, as in `@ParameterizedTest(name = "\{displayName}[\{index}] ...")`.
+
+NOTE: A `@DisplayName` on a parameterized method replaces `\{displayName}`, so the test name is `Active status[1]` and omits the method name.
+Such a method has no test result.
+Remove the `@DisplayName` from it.
 
 Maven Surefire always includes the method name, so Maven projects need no change.
